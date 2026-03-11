@@ -361,17 +361,12 @@ const SearchDropdown = ({ onClose }) => {
 
   return (
     <div style={{
-      position: "fixed",
-      top: "50%",
-      left: "50%",
-      transform: "translate(-50%, -50%)",
       width: "min(866px, calc(100vw - 96px))",
       backgroundColor: c.white,
       borderRadius: 10,
       boxShadow: "0 8px 32px rgba(3,16,38,0.14), 0 2px 8px rgba(3,16,38,0.08)",
       border: `1px solid ${c.border}`,
       overflow: "hidden",
-      zIndex: 300,
       display: "flex",
       flexDirection: "column",
       maxHeight: 672,
@@ -689,28 +684,37 @@ export default function AssetBank() {
   }, [searchOpen, closeSearch]);
 
   return (
-    <div style={{ fontFamily: "'Inter','Helvetica Neue',sans-serif", backgroundColor: c.white, minHeight: "100vh", color: c.darkSlate, fontSize: 14 }}>
+    <div style={{ fontFamily: "'Inter','Helvetica Neue',sans-serif", backgroundColor: c.white, minHeight: "100vh", width: "100%", overflowX: "hidden", color: c.darkSlate, fontSize: 14 }}>
 
-      {/* Backdrop */}
+      {/* Font injection + global reset */}
+      <style>{`
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+        html, body, #root { width: 100%; height: 100%; overflow-x: hidden; }
+        body { margin: 0; }
+      `}</style>
+
+      {/* Backdrop + Dropdown rendered at root so fixed positioning works correctly */}
       {searchOpen && (
-        <div
-          onClick={closeSearch}
-          style={{
-            position: "fixed", inset: 0,
-            zIndex: 200,
-          }}
-        />
+        <>
+          <div onClick={closeSearch} style={{ position: "fixed", inset: 0, zIndex: 200, background: "rgba(3,16,38,0.15)" }} />
+          <div ref={searchWrapRef} style={{ position: "fixed", inset: 0, zIndex: 300, pointerEvents: "none", display: "flex", alignItems: "center", justifyContent: "center" }}>
+            <div style={{ pointerEvents: "auto" }}>
+              <SearchDropdown onClose={closeSearch} />
+            </div>
+          </div>
+        </>
       )}
 
       {/* ── HEADER ── */}
       <div style={{ borderBottom: `1px solid ${c.border}`, backgroundColor: c.white, position: "sticky", top: 0, zIndex: 250 }}>
 
         {/* Top bar */}
-        <div style={{ display: "flex", alignItems: "center", padding: "0 48px", height: 64, gap: 16 }}>
+        <div style={{ display: "flex", alignItems: "center", padding: "0 48px", height: 64, gap: 16, width: "100%" }}>
           <div style={{ flex: 1 }}><BynderLogo /></div>
 
-          {/* Search trigger + dropdown wrapper */}
-          <div ref={searchWrapRef} style={{ flex: 1.4, minWidth: 280, maxWidth: 500, position: "relative" }}>
+          {/* Search trigger */}
+          <div ref={searchWrapRef} style={{ flex: 2, minWidth: 0 }}>
             <div
               onClick={openSearch}
               style={{
@@ -733,7 +737,6 @@ export default function AssetBank() {
                 color: c.dimGray, backgroundColor: c.white, fontWeight: 500,
               }}>/</div>
             </div>
-            {searchOpen && <SearchDropdown onClose={closeSearch} />}
           </div>
 
           {/* Right icons */}
